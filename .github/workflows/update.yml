@@ -1,0 +1,51 @@
+name: Update rules
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      allow_shrink:
+        description: Allow a decrease of more than 30% after upstream review
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['build.mjs', 'README.template.md', '.github/workflows/update.yml']
+
+permissions:
+  contents: write
+concurrency:
+  group: update-rules
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install verified Mihomo
+        run: |
+          mkdir -p .build
+          curl -fsSL --retry 3 --max-time 120 https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-compatible-v1.19.35.gz -o .build/core.gz
+          echo '798912cbd19709af3851cfa774870c60750f6475d78dbf3379b56c68cd81ed6f  .build/core.gz' | sha256sum -c -
+          gzip -dc .build/core.gz > .build/mihomo
+          chmod +x .build/mihomo
+      - name: Build and verify all formats
+        env:
+          MIHOMO: ./.build/mihomo
+          ALLOW_SHRINK: ${{ inputs.allow_shrink }}
+        run: node build.mjs
+      - name: Publish changes
+        run: |
+          git add rules README.md providers.yaml LICENSE-Flowseal.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update Flowseal rule sets'
+          git push origin HEAD:main

@@ -1,0 +1,36 @@
+rule-providers:
+  flowseal-general:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/Eptiy/plain-to-clash/main/rules/mrs/flowseal-general.mrs
+    path: ./ruleset/flowseal-general.mrs
+    interval: 21600
+  flowseal-google:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/Eptiy/plain-to-clash/main/rules/mrs/flowseal-google.mrs
+    path: ./ruleset/flowseal-google.mrs
+    interval: 21600
+  flowseal-exclude:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/Eptiy/plain-to-clash/main/rules/mrs/flowseal-exclude.mrs
+    path: ./ruleset/flowseal-exclude.mrs
+    interval: 21600
+  flowseal-ipset-all:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/Eptiy/plain-to-clash/main/rules/mrs/flowseal-ipset-all.mrs
+    path: ./ruleset/flowseal-ipset-all.mrs
+    interval: 21600
+  flowseal-ipset-exclude:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/Eptiy/plain-to-clash/main/rules/mrs/flowseal-ipset-exclude.mrs
+    path: ./ruleset/flowseal-ipset-exclude.mrs
+    interval: 21600
