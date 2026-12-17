@@ -15,7 +15,8 @@ const dir = '.build'
 mkdirSync(dir, {recursive:true})
 const fetchFile = url => execFileSync('curl', ['-fsSL','--retry','3','--max-time','90',url], {maxBuffer:32*1024*1024})
 if (process.argv[2] !== '--offline') {
-  const sha = JSON.parse(fetchFile('https://api.github.com/repos/'+upstream+'/commits/main')).sha
+  const sha = execFileSync('git', ['ls-remote','--exit-code','https://github.com/'+upstream+'.git','refs/heads/main'],
+    {encoding:'utf8',timeout:60000}).split(/\s/)[0]
   assert.match(sha, /^[a-f0-9]{40}$/)
   console.log('Flowseal', sha)
   for (const path of [...lists.map(([,file])=>'lists/'+file), 'LICENSE.txt']) {
